@@ -8,7 +8,12 @@
 import SwiftUI
 
 struct AddView: View {
+    @EnvironmentObject var listViewModel:ListViewModel
+    @Environment(\.dismiss) var dismiss
     @State var textFieldText = ""
+    @State var showAlert:Bool = false
+    @State var message:String = ""
+    
     var body: some View {
         ScrollView{
             VStack{
@@ -19,7 +24,13 @@ struct AddView: View {
                     .cornerRadius(10)
                 
                 Button {
-                    
+                    if isValid() {
+                        listViewModel.addItem(title: textFieldText)
+                        dismiss()
+                    }else{
+                        message = "Enter More Than 3 Characters"
+                        showAlert.toggle()
+                    }
                 } label: {
                     Text("Save".uppercased())
                         .foregroundStyle(.white)
@@ -34,6 +45,20 @@ struct AddView: View {
             .padding()
         }
         .navigationTitle("Add an Item 🖊️")
+        .alert(isPresented: $showAlert, content: presentAlert)
+    }
+    
+    func isValid() -> Bool {
+        if textFieldText.count > 3 {
+            return true
+        }else{
+            return false
+        }
+    }
+    
+    func presentAlert() -> Alert {
+        return Alert(title: Text(message))
+
     }
 }
 
